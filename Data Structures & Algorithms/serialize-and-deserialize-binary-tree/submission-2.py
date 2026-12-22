@@ -1,0 +1,41 @@
+# Definition for a binary tree node.
+# class TreeNode:
+#     def __init__(self, val=0, left=None, right=None):
+#         self.val = val
+#         self.left = left
+#         self.right = right
+import json
+
+class Codec:
+    
+    # Encodes a tree to a single string.
+    def serialize(self, root: Optional[TreeNode]) -> str:
+        st = [root]
+        values = []
+        while st:
+            n = st.pop()
+            if n:
+                values.append(n.val)
+
+                st.append(n.right)
+                st.append(n.left)
+            else: values.append(None)
+        return json.dumps(values)
+
+    # Decodes your encoded data to tree.
+    def deserialize(self, data: str) -> Optional[TreeNode]:
+        values = json.loads(data)
+        length = len(values)
+        i = 0
+
+        def build():
+            nonlocal i, length
+            if i >= length: return None
+            val = values[i]
+            node = TreeNode(val) if val is not None else None
+            i += 1
+            if node:
+                node.left = build()
+                node.right = build()
+            return node
+        return build()
